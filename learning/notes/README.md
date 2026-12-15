@@ -12,6 +12,8 @@
 
 ## Current Useful Notes
 
+最新研究方向與工程流程: [2026-12-15-selective_reimplementation_and_composable_research_workflow.md](2026-12-15-selective_reimplementation_and_composable_research_workflow.md). 整合 selective reimplementation、progressive abstraction、composable experiments 與按需求導入的 validation/CI.
+
 ```text
 learning/notes/2026-08-21-game_ui_popup_navigation_architecture.md
 learning/notes/2026-07-08-render-baseline-reference-map.md
