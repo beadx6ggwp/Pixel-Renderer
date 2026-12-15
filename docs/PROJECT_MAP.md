@@ -57,19 +57,15 @@ SetPixel / Framebuffer
 
 ### 1.1 研究範圍與學習策略 (2026-12-15)
 
-Pixel-Renderer 保留 first-principles CPU software renderer 的主幹, 但整體研究環境可涵蓋 Visual Computing: native GPU/shader、Unity/Unreal/Filament、UI layout、image processing、computer vision、數學與底層系統. 這是研究方向, 不代表所有功能都應整合進 renderer.
+Pixel-Renderer 保留 first-principles CPU software renderer 的主幹. 更廣泛的 Visual Computing 研究可獨立探索 native GPU/shader、Unity/Unreal/Filament、UI、image processing、CV、數學與底層系統. 不要求每個實驗都使用或擴充正式 renderer.
 
-核心原則:
+- Selective Reimplementation: 手刻能建立核心理解的部分, 而非重製所有依賴; 研究成熟實作並以數學、測試或比較驗證理解.
+- Progressive Abstraction: 掌握當前問題需要的原理、representation、contract 與限制後, 可採用成熟工具支援下一階段研究, 也可先使用工具再回頭深入. 學習用 code 不必永久成為正式 implementation.
+- Independent Exploration: renderer roadmap 描述正式 pipeline 的依賴與建議順序, 不限制其他研究. 依問題選擇並組合必要的內部或外部能力.
 
-- Selective Reimplementation: 親自實作能建立關鍵理解的機制, 不追求自行實作所有 library 功能.
-- Progressive Abstraction: 掌握目前需要的原理、representation、contract 與限制後, 可以選用成熟 library 進入下一個問題. 也可先使用工具再回頭研究內部.
-- Open-source Investigation: 以成熟實作、specification 和獨立驗證來檢查理解, 不將自製或第三方 implementation 視為天然正確.
-- Unix-inspired Composition: experiment 只選擇必要的內部組件、外部 library 或系統, 以明確資料介面協作. 不要求統一 engine lifecycle 或 universal backend.
-- Independent Exploration: formal renderer roadmap 保留真實 dependency 與近期 trusted raster baseline; 其他領域可以獨立探索, 不需要等 renderer milestone 完成.
+近期 trusted raster baseline 與現有 rendering conventions 不變. 具體共享組件、GLM 等依賴選擇、build migration 與 CI 方案仍需實際需求與驗證, 不是已採納的 architecture.
 
-例如手刻 fixed-size matrix 了解 math/value semantics/layout, 用獨立 dynamic matrix 研究 ownership/RAII, 再閱讀 GLM 並比較結果. Formal renderer 可選擇 GLM, 但不在此決定 library migration. Educational code、verified reference 和 practical implementation 有不同維護目的.
-
-完整理由、實驗候選與工程取捨見 [研究流程紀錄](../learning/notes/2026-12-15-selective_reimplementation_and_composable_research_workflow.md). 這不改變現有 raster conventions 或當前 implementation status.
+完整思考見 [研究方向](../learning/notes/2026-12-15-visual_computing_research_direction.md)、[學習策略](../learning/notes/2026-12-15-selective_reimplementation_and_progressive_abstraction.md)、[組合設計](../learning/notes/2026-12-15-unix_philosophy_and_composable_graphics_experiments.md) 與 [工程流程](../learning/notes/2026-12-15-graphics_research_and_engineering_workflow.md).
 
 ---
 
