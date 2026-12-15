@@ -6,6 +6,8 @@ The goal is low-friction research with a preferably buildable formal renderer, n
 
 ## Everyday work
 
+For concrete examples of learning, experiments, source work, Git and AI collaboration, see [everyday workspace usage](../learning/notes/2026-12-16-everyday_workspace_usage.md). This is an optional reading aid, not an additional workflow requirement.
+
 | Work | Default |
 | --- | --- |
 | Note, tutorial, standalone experiment | Work directly; save when useful |
