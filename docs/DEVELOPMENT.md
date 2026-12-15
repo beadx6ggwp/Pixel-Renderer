@@ -1,6 +1,6 @@
 # Development Workflow
 
-Last updated: 2026-09-05
+Last updated: 2026-12-15
 
 這份文件定義 Pixel-Renderer 的輕量開發規範. 目標不是建立複雜流程, 而是讓 `main` 的 history 可讀, branch 不互相污染, experiment 可以存在但不破壞主線.
 
@@ -340,6 +340,30 @@ src/render/rasterizer.cpp
 docs/foundations/rasterization_edge_rules.md
   -> record the durable convention and rationale
 ```
+
+---
+
+### Research Modes And Implementation Selection (2026-12-15)
+
+區分 exploration (理解與快速觀察), research experiment (回答具體問題, 保存必要 input/method/evidence), engineering (維護被選定的 capability, 明確 contract/tests/docs). 不要求每個問題都經過三個階段.
+
+手刻以 learning goal 為邊界. 理解關鍵機制後可採用成熟 implementation, 並保留 educational/reference code 在適當位置. 不要求 formal source 維護和外部 library 功能對等的 implementation. 對成熟 library 的選擇應考慮 correctness、contract、performance、maintenance、version/license, 不假定外部或自製方案天然較好.
+
+Experiment 依需要組合 internal libraries、external libraries、CLI 或 independent systems. 保持既有 dependency direction 與 build isolation. 共用能力先由實際 use cases 驗證, 不預先建立 universal framework.
+
+### Incremental Validation And Automation
+
+Local、CI 與 agent 應重用相同的 build/test entry points. 自動化的責任是支援研究並保護 stable behavior, 不是讓所有 prototype 都通過正式 quality gate.
+
+- Local: focused checks and fast feedback.
+- Pre-merge: clean build and relevant stable tests, when available.
+- Post-merge / manual extended checks: additional toolchains, sanitizers, rendering cases, hardware tests as justified.
+- Performance: separate controlled measurement after correctness validation.
+- Delivery: only when an artifact needs distribution.
+
+以上是導入方向, 不是目前已有的 CI capability. 保留現有 Makefile workflow; CMake/Presets/CTest、renderdiff、GitHub Actions 等應由具體需求與 build/verification spike 決定. Golden baseline change 需明確 review; 不以自動更新 baseline 掩蓋 regression. Failure artifact 應保存可重現的 input、actual/expected result 與必要 log. Shader compilation、execution correctness、performance 是不同驗證目標.
+
+詳細設計理由、候選工具與 learning exit criteria 見 [研究流程紀錄](../learning/notes/2026-12-15-selective_reimplementation_and_composable_research_workflow.md).
 
 ---
 
