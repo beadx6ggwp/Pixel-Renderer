@@ -2,7 +2,7 @@
 
 This file gives repo-local instructions for Codex or other coding agents working on Pixel-Renderer.
 
-Last updated: 2026-09-05
+Last updated: 2026-12-15
 
 ## User Context
 
@@ -78,6 +78,14 @@ related job role
 ```
 
 Do not force the project too early into only one direction such as FPGA, SwiftShader, Filament clone, game engine, UI framework, Unity client, Unreal client, or technical art. Preserve the branching map while building the shared core.
+
+### Selective Reimplementation And Composable Research
+
+Use from-scratch implementation as a learning method, not a requirement to maintain every dependency. Determine which mechanism the user wants to learn. Preserve the opportunity to derive, implement, predict, and debug that mechanism; use mature libraries for unrelated or already-understood capabilities. Reading mature source, comparing implementations, and investigating limitations are also valid learning activities. Do not require full mastery of every lower layer before using a tool.
+
+Keep the formal CPU software renderer distinct from wider Visual Computing experiments (GPU shaders/compute, production engines, UI, image processing, CV). Experiments can compose only the internal or external components they need, or run independently. Prefer explicit data/ownership contracts and extraction from concrete use cases over premature shared frameworks, universal adapters, or plugin systems. Do not assume GLM or any other dependency must be adopted; make implementation selection separately from the learning goal.
+
+Apply engineering gates according to maturity: exploratory notes/prototypes need not become formal features, experiments record relevant evidence, stable components receive appropriate tests and CI. Do not silently promote a proposal to implemented functionality. See [project direction](docs/PROJECT_MAP.md), [workflow](docs/DEVELOPMENT.md), and the [research record](learning/notes/2026-12-15-selective_reimplementation_and_composable_research_workflow.md).
 
 ## First Files To Read
 
