@@ -1,150 +1,30 @@
 # Pixel-Renderer Experiments
 
-`experiments/` 用來回答「實際執行後會發生什麼」. 它保存 algorithm comparison、behavior probe、architecture spike、build/toolchain trial, 以及可能失敗的假設驗證.
+用來快速嘗試 algorithm、shader、UI、CV、architecture、build tools 或觀察現有 renderer 行為. 可以不完整、失敗或獨立於 formal renderer; 不需要預先建立 framework.
 
-這個目錄直接存在於 `main`. 建立 experiment 不代表一定要建立 branch. Branch 只在工作需要隔離另一份 repository state 時使用.
-
-## Learning, Experiment, And Production
+## Start small
 
 ```text
-learning/
-  understand why and how a mechanism works
-
 experiments/
-  compare alternatives or observe actual behavior
-
-src/
-  contain the implementation currently selected by the project
-
-tests/
-  preserve behavior that is already known and must not regress
-
-docs/
-  state durable conventions and decisions the project can rely on
+  matrix.cpp            single-file trial
+  triangle-coverage/    grow into a folder when useful
+    main.cpp
+    README.md           optional short run instructions / observations
 ```
 
-Not every question must pass through every area. A discussion may end without a file, a learning note may remain a learning note, and an experiment may validly conclude that no candidate should be adopted.
+單一檔案可以直接編譯; 多檔案或需要重複執行時再增加 local Makefile/CMakeLists.txt. 不需要 README、test harness、CI、issue 或 PR 才能開始. 若值得重現, 記錄 question、input、run command、observations/conclusion 即可; 效能比較再補環境與測量條件.
 
-## Experiment Types
+## Build and dependency boundaries
 
-### Self-Contained Algorithm Sandbox
+- Self-contained code or external tools are welcome. An experiment may also include selected `src/` headers and link the needed translation units.
+- Formal `src/` must not depend on learning, experiments or tests. The root build must not automatically compile them. Do not include .cpp files as headers.
+- Generated executables, traces, benchmark dumps and failed diffs belong under an ignored output directory such as `build/experiments/`; keep intentional input fixtures when useful.
+- Avoid a shared experiment framework until real repeated use cases justify extracting a small capability.
 
-Use this when the question is about the mechanism itself, for example DDA vs Bresenham or two edge-function formulations.
+For example, a headless raster probe can link `src/core/render_device.cpp` and `src/render/rasterizer.cpp` with its own driver and CPU buffer, without linking the Win32 application. Verify source and contracts when using this path.
 
-```text
-experiments/dda-vs-bresenham/
-  README.md
-  main.cpp
-  fixtures/
-```
+## Keep what is useful
 
-Keep the smallest useful implementation inside the experiment. It does not need to depend on `src/`.
+Incomplete independent experiments can live on main. Use a temporary branch/worktree only when incompatible formal source changes, risk, concurrent work or review requires isolation. See [development](../docs/DEVELOPMENT.md).
 
-### Integration Experiment
-
-Use this when the question is about the current renderer, for example whether the existing `Rasterizer::DrawTriangle()` produces cracks on a shared edge.
-
-An integration experiment may include public or currently usable headers from `src/` and link only the required implementation files:
-
-```text
-experiments/triangle-shared-edge/main.cpp
-  -> src/types.h
-  -> src/core/render_device.h/cpp
-  -> src/render/rasterizer.h/cpp
-```
-
-Do not include `.cpp` files from C++ source. Include headers, then compile and link the required translation units explicitly.
-
-### Replacement Prototype
-
-First prefer keeping a competing implementation self-contained under `experiments/`. Use an `exp/*` branch only when the prototype must modify formal source incompatibly, may temporarily break the main build, needs an independent review path, or will conflict with concurrent work.
-
-## Dependency Direction
-
-```text
-learning/     ---> src/       allowed for teaching and source reading
-experiments/  ---> src/       allowed for behavior probes and integration experiments
-tests/        ---> src/       required for formal verification
-
-src/ -X-> learning/
-src/ -X-> experiments/
-src/ -X-> tests/
-```
-
-Outer learning and verification tools may observe the renderer core. The renderer core must not depend on those tools.
-
-Avoid building a second shared framework inside `experiments/`. If multiple experiments need the same capability because it is genuinely part of the renderer, that is a signal to consider extracting a clean production interface or test utility.
-
-## Build Isolation
-
-The root `makefile` builds the formal PixelRenderer application. It must not recursively discover `learning/` or `experiments/`.
-
-Use the lightest build rule suitable for each case:
-
-```text
-pure note or recorded observation
-  no compilation
-
-single-file experiment
-  one compile command in README.md
-
-multi-file or repeatable experiment
-  a local Makefile or CMakeLists.txt
-
-formal application
-  the root makefile
-```
-
-The current source has not yet been separated into a `renderer_core` library. An experiment that uses the headless raster path can explicitly compile its driver with `render_device.cpp` and `rasterizer.cpp`, without linking `Application`, `ScreenManager`, or Win32 presentation code.
-
-Generated executables, temporary traces, benchmark output, failed image diffs, and other observations belong under `build/experiments/` or another ignored output directory. Commit only intentional source, documentation, and stable fixtures.
-
-## Experiment Record
-
-An experiment only needs enough information for a future reader to understand it:
-
-```text
-Question
-  what uncertainty is being tested
-
-Setup
-  inputs, candidates, controlled variables, and build/run command
-
-Observation
-  what actually happened
-
-Conclusion
-  adopt, reject, defer, or remain uncertain
-
-Next boundary
-  whether anything should move to src/, tests/, docs/, or nowhere
-```
-
-This is guidance, not a mandatory template. A small experiment may use a short README.
-
-## Result Flow
-
-```text
-question
-  -> learning/ when the mechanism is not understood
-  -> experiments/ when behavior or alternatives need evidence
-  -> src/ when a production implementation is selected
-  -> tests/ when the expected result becomes a stable contract
-  -> docs/ or docs/adr/ when the conclusion becomes a durable project rule
-```
-
-If an experiment is rejected, keep a concise negative result when it prevents the same dead end from being repeated. Do not merge temporary debugging code into production merely to preserve the experiment.
-
-## When A Branch Is Useful
-
-Use an `exp/*` branch when:
-
-```text
-the experiment modifies formal source in incompatible ways
-the formal build may be temporarily broken
-two designs need separate repository states
-the work is multi-day or conflicts with another source change
-the prototype needs independent review, CI, backup, or cross-machine work
-```
-
-Calling existing `src/` code, compiling a self-contained experiment, or recording observations does not by itself require a branch.
+An experiment may remain an experiment, be archived or discarded, or lead to selected source, stable tests or a durable decision in docs. No mandatory promotion. Full reasoning may remain alongside the code or in [learning](../learning/README.md). A candidate is not automatically an adopted implementation.

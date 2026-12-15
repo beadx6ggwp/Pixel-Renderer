@@ -12,6 +12,19 @@
 
 ## Current Useful Notes
 
+### Research Philosophy And Workflow (2026-12-15)
+
+四篇相互連結的研究紀錄. 已確認的高階研究方向見 [PROJECT_MAP](../../docs/PROJECT_MAP.md); 具體 architecture、dependency、build/test/CI 候選方案仍需實驗驗證.
+
+| Note | Question |
+| --- | --- |
+| [Visual Computing Research Direction](2026-12-15-visual_computing_research_direction.md) | Pixel-Renderer 在更廣泛的 graphics/GPU/UI/CV 研究中扮演什麼角色? |
+| [Selective Reimplementation and Progressive Abstraction](2026-12-15-selective_reimplementation_and_progressive_abstraction.md) | 哪些機制值得手刻, 何時使用成熟 library? |
+| [Unix Philosophy and Composable Graphics Experiments](2026-12-15-unix_philosophy_and_composable_graphics_experiments.md) | 如何組合所需能力, 避免統一 framework 和過早抽象? |
+| [Graphics Research and Engineering Workflow](2026-12-15-graphics_research_and_engineering_workflow.md) | 如何依研究需求導入 validation、CI、benchmark 與 reproducibility? |
+
+### Earlier Notes
+
 ```text
 learning/notes/2026-08-21-game_ui_popup_navigation_architecture.md
 learning/notes/2026-07-08-render-baseline-reference-map.md

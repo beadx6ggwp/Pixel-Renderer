@@ -2,7 +2,7 @@
 
 ![](docs/img1.jpg)
 
-A C++ software renderer built from scratch without OpenGL or DirectX.
+A first-principles C++ software renderer that performs rasterization on the CPU without OpenGL or DirectX. Learning implementations and mature libraries can coexist; independent research is not limited to this renderer.
 
 The project starts from a Win32 framebuffer prototype and grows upward from `SetPixel()` to line drawing, triangle rasterization, depth buffer, transforms, shader-style stages, renderer structure, and debug tools.
 
@@ -115,77 +115,23 @@ int main() {
 
 ```text
 Pixel-Renderer/
-  makefile
-  README.md
-
-  src/
-    main.cpp
-    types.h
-
-    core/
-      application.h/cpp
-      screen_manager.h/cpp
-      render_device.h/cpp
-
-    render/
-      rasterizer.h/cpp
-
-  learning/
-    README.md
-    notes/
-    cpp/
-    software-renderer/
-
-  experiments/
-    README.md
-    <topic>/
-
-  docs/
-    README.md
-    PROJECT_MAP.md
-    ARCHITECTURE.md
-    DEVELOPMENT.md
-    foundations/
-    architecture/
-    verification/
-    mapping/
-    roadmap/
-    adr/
+  src/          formal software renderer
+  learning/     notes, derivations, tutorials and learning labs
+  experiments/  independent prototypes and comparisons
+  docs/         project references and decisions
+  makefile      formal application build
+  AGENTS.md     AI collaboration guidance
 ```
 
-Long-form learning notes, tutorial tracks, readings, and small labs live in [`learning/`](learning/README.md). They coexist with the formal renderer on `main`, but they are learning context rather than current source truth.
+Start a small independent experiment without creating a framework, issue or branch. Formal source does not depend on learning or experiments.
 
-Algorithm comparisons, behavior probes, build trials, and disposable prototypes live in [`experiments/`](experiments/README.md). Experiments may use selected `src/` interfaces, but formal source never depends on experiments. A separate `exp/*` branch is needed only when an experiment must isolate incompatible changes to formal source.
+## Roadmap and reading
 
-## Roadmap
+The next suggested renderer milestone is the [screen-space raster baseline](docs/roadmap/next_steps.md). It is not a prerequisite for independent graphics, shader, GPU, UI or CV research.
 
-Near term:
-
-- Replace the current triangle fill with a clearer screen-space triangle path.
-- Add edge-function coverage, pixel-center sampling, and a stable edge rule.
-- Add color interpolation, depth interpolation, depth buffer, and depth test.
-- Add small tests and simple debug views for barycentric, depth, and wireframe.
-
-Later:
-
-- Add viewport transform, vector / matrix math, and MVP.
-- Define shader-style stage data such as vertex output and fragment input.
-- Add material and renderer structure.
-- Make display backend switching more flexible, starting with Win32 and SDL.
-- Separate framebuffer ownership from display presentation.
-- Add CommandQueue, debug UI, and engine mapping notes.
-
-Possible future shape:
-
-```text
-Application
-  -> Renderer
-  -> SoftwareBackend
-  -> Rasterizer
-  -> RenderDevice
-  -> Framebuffer
-  -> DisplayBackend
-       -> Win32
-       -> SDL
-       -> Headless tests
-```
+- [Project direction](docs/PROJECT_MAP.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [Development workflow](docs/DEVELOPMENT.md)
+- [Learning workspace](learning/README.md)
+- [Experiments](experiments/README.md)
+- [Technical docs index](docs/README.md)
