@@ -12,6 +12,10 @@
 
 ## Current Useful Notes
 
+### Everyday Workspace Usage (2026-12-16)
+
+[日常研究與工作空間使用方式](2026-12-16-everyday_workspace_usage.md): 依 Matrix、Rasterizer、Shader、UI、CV 等情境說明如何直接動手、保存成果、使用 Git 與 AI, 並按需求增加工程支援. 這是使用例子, 不是新增規範.
+
 ### Research Philosophy And Workflow (2026-12-15)
 
 四篇相互連結的研究紀錄. 已確認的高階研究方向見 [PROJECT_MAP](../../docs/PROJECT_MAP.md); 具體 architecture、dependency、build/test/CI 候選方案仍需實驗驗證.
