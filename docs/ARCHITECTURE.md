@@ -71,6 +71,18 @@ can map to commercial engine concepts
 
 ---
 
+### 1.1 Composition and scope (2026-12-15)
+
+The target stack above is a possible evolution of the formal software renderer, not a required architecture for every experiment. A standalone shader, UI layout, image processing or CV experiment may use a different execution model, toolchain or external engine. Compose only the components needed for its question.
+
+Prefer library-first design, with the experiment/application as the composition root. Keep rendering algorithms independent from window/presentation where practical. Define explicit data semantics, ownership, lifetime, mutability and execution boundaries; do not treat CPU memory and GPU resources as interchangeable simply because both represent images. Extract shared components from real use cases, rather than building a universal experiment framework or backend interface in advance.
+
+A learning implementation need not become the selected formal implementation. For example, a small custom matrix can teach representation and arithmetic, while a mature library may be selected for later renderer work after its contract is understood. Adoption of a particular library, target boundary or build system is a separate decision.
+
+See [PROJECT_MAP](PROJECT_MAP.md) for research scope and [research record](../learning/notes/2026-12-15-selective_reimplementation_and_composable_research_workflow.md) for rationale. Existing renderer conventions and near-term raster baseline are unchanged.
+
+---
+
 ## 2. Current Snapshot
 
 目前程式是一個 Win32 software renderer prototype。
