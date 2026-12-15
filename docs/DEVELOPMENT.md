@@ -1,538 +1,60 @@
 # Development Workflow
 
-Last updated: 2026-09-05
+Last updated: 2026-12-15
 
-這份文件定義 Pixel-Renderer 的輕量開發規範. 目標不是建立複雜流程, 而是讓 `main` 的 history 可讀, branch 不互相污染, experiment 可以存在但不破壞主線.
+The goal is low-friction research with a preferably buildable formal renderer, not a miniature enterprise process. Begin work directly; add process when it reduces actual risk or repeated effort.
 
----
+## Everyday work
 
-## 1. Main Branch Semantics
+| Work | Default |
+| --- | --- |
+| Note, tutorial, standalone experiment | Work directly; save when useful |
+| Small low-risk source or docs change | Edit, relevant check, readable commit |
+| Incompatible alternative, risky refactor, conflicting work | Temporary branch or worktree |
+| Large agent change, important decision, independent review | Branch and optional PR |
 
-`main` 代表整理過的專案主線:
+`main` may contain incomplete learning notes and independent experiments, including failed approaches. They must not break the formal application build or be represented as verified features. Keep temporary/generated output out of Git. If formal source temporarily cannot build, make the limitation clear and avoid leaving it broken indefinitely.
 
-```text
-main = source + build/test + stable project docs
-main = learning notes + tutorial tracks + small self-contained labs
-main = readable, explainable, preferably buildable history
-```
+## Git
 
-`main` 可以包含:
+A directory classifies content; a branch isolates repository state. No branch, issue, PR, specification or done checklist is required for every task.
 
-```text
-source code
-build files
-tests
-README.md
-AGENTS.md
-stable docs
-renderer conventions
-architecture boundaries
-verification strategy
-roadmap
-ADR
-learning notes
-tutorial tracks
-paper readings
-small self-contained labs
-```
+Use readable branch names when needed: `render/raster-baseline`, `arch/render-target`, `build/targets`, `exp/triangle-coverage`, `docs/project-policy`. Local branches are sufficient unless backup, cross-machine work, collaboration, CI or PR needs a remote branch. Remove merged temporary branches when safe; do not delete unmerged work.
 
-`main` 不應該長期包含:
+Prefer small meaningful commits. Simplified Conventional Commits are a useful default, not a gate: `docs(notes): record matrix observations`, `fix(render): handle degenerate triangles`, `exp(raster): compare coverage rules`. WIP commits on exploratory branches are fine.
 
-```text
-unfinished experiment
-unclear WIP commit
-large unrelated mixed change
-temporary debug output
-generated test diff
-unbounded experiment output
-private or source-unbounded conversation dumps
-```
+When integrating a branch, check the diff and relevant build/tests, preserve unrelated changes, and update only affected docs. Fast-forward is preferred when convenient; squash or merge commits are fine when useful for review/history. Rebase only when appropriate and safe for the branch; never rewrite shared history casually.
 
-如果某次 commit 讓 `main` 暫時不能 build, commit message 或後續 commit 必須清楚說明原因.
+Git operations that change repository state remain user-owned unless explicitly authorized, as described in [AGENTS](../AGENTS.md).
 
-`learning/` 可以保存在 `main`. 它和 `docs/` 的差別是 authority, 不是 branch: `learning/` 解釋與探索, `docs/` 記錄 current project 可以依賴的 stable truth.
+## Build and experiment isolation
 
----
+Use the current [build instructions](../README.md). Independent experiments can have a single source file, a compile command, or a local build file. The root build must not automatically compile learning or experiment code. Formal source must not depend on those areas. See [experiments](../experiments/README.md).
 
-## 2. Branch Naming
+Keep generated executables, objects, logs, failed diffs and temporary traces in ignored output locations such as `build/`. Preserve intentional stable fixtures only when useful.
 
-Branch name 應描述工程意圖, 不使用工具名稱.
+## Validation and documentation
 
-建議 prefix:
+For exploration, observe and record only what is useful. For a comparison, preserve the inputs, method and result needed to repeat it. For a maintained source change, use relevant build/test/demo checks; add a regression when an important behavior needs protection. Report limitations honestly. No fixed test count or CI gate for every prototype.
 
-```text
-docs/       stable docs, roadmap, policy, extracted decisions
-render/     rasterization and graphics pipeline work
-arch/       architecture refactor and ownership boundaries
-test/       automated tests and test harness
-debug/      debug visualization, trace, runtime inspection tools
-exp/        experiments that may not merge directly
-perf/       performance experiments or optimizations
-build/      build system and toolchain work
-```
+Keep stable decisions in their owning docs, full reasoning in learning notes, and evidence in experiments. Update docs only when behavior, instructions or decisions actually change. Do not create an ADR for every choice.
 
-近期可能使用:
+Introduce build targets, dependency managers, CI, image regression, benchmarks or delivery automation when they remove repeated work or protect a stable capability. [Engineering workflow research note](../learning/notes/2026-12-15-graphics_research_and_engineering_workflow.md) records candidate approaches; it is not a mandatory implementation plan.
 
-```text
-docs/project-policy
-docs/foundations
-arch/framebuffer-display
-render/raster-baseline
-test/render-core
-debug/pipeline-trace
-exp/gjk-2d
-```
+For the next suggested formal renderer task, see [next steps](roadmap/next_steps.md). It does not restrict independent research.
 
-避免一開始開太多 branch. 先讓工作自然分出邊界, 再開新 branch.
+## Optional Git reference
 
-已經 fast-forward merge 回 `main` 的短期 feature branch 可以刪掉. 例如 `docs/main-cleanup` 用完後就不需要保留.
-
----
-
-## 3. Local vs Remote Branches
-
-預設使用 local branch.
-
-短任務:
-
-```text
-local branch -> commit -> merge main -> delete local branch -> push main
-```
-
-長任務或高風險任務:
-
-```text
-local branch -> push remote branch -> commit -> merge main -> delete temporary branch
-```
-
-需要 push remote branch 的情況:
-
-```text
-1. branch 會做超過一天
-2. 改動風險高, 例如 display/backend refactor
-3. 需要備份
-4. 需要跨電腦工作
-5. 需要 GitHub PR / discussion
-6. 需要 CI 跑在 branch 上
-```
-
-Remote branch 是暫時工作線, 不是永久的內容分類或歷史保存區. merge 後可以刪掉.
-
----
-
-## 4. Learning Workspace And Branches
-
-`learning/` 用來保存:
-
-```text
-long-form reasoning
-learning notes and teaching drafts
-paper readings
-naive or broken examples
-small mechanism-focused labs
-historical decision context
-rough architecture comparisons
-```
-
-這些內容直接與 project 共存在 `main`, 不需要為了「這是學習內容」建立永久 branch. 但它們不是 current source truth; 涉及目前 code、build 或正式 architecture 時仍要驗證 source 與 stable docs.
-
-```text
-directory
-  classifies what the content is
-
-branch
-  isolates an alternative repository state
-```
-
-只有在 experiment 或 implementation 需要修改同一批正式 source、可能破壞 build、需要獨立 review, 或會持續多日並與主線衝突時, 才需要 branch. 完全獨立的 note、tutorial、reading 或 small lab 可以直接放進 `learning/`; self-contained comparison 或只呼叫 current source 的 behavior probe 可以直接放進 `experiments/`.
-
-當 learning material 產生 durable project rule 時, 把 stable conclusion 重寫到對應的 `docs/foundations/`, `docs/architecture/`, `docs/verification/`, `docs/roadmap/`, 或 `docs/adr/`. 原始推導可以繼續留在 `learning/`.
-
----
-
-## 5. Commit Message Convention
-
-採用簡化版 Conventional Commits:
-
-```text
-type(scope): summary
-```
-
-常用 type:
-
-```text
-docs       documentation
-feat       new feature
-fix        bug fix
-refactor   behavior-preserving code restructuring
-test       tests
-debug      debug tooling or visualization
-perf       performance work
-build      build system, makefile, CMake, toolchain
-chore      maintenance
-exp        experiment, not guaranteed to merge into main
-```
-
-常用 scope:
-
-```text
-project
-docs
-notes
-render
-raster
-line
-triangle
-depth
-math
-framebuffer
-display
-backend
-sdl
-win32
-test
-debug
-ui
-gjk
-```
-
-Examples:
-
-```text
-docs(project): clarify development workflow
-docs(notes): add project journal index
-docs(architecture): define display backend boundary
-
-feat(render): add DDA line reference
-feat(render): add Bresenham line rasterizer
-feat(triangle): add bounding box rasterization
-feat(depth): add depth buffer
-
-test(raster): add barycentric coordinate cases
-debug(render): add barycentric debug view
-
-refactor(framebuffer): introduce owned framebuffer
-refactor(display): add display backend interface
-
-exp(gjk): prototype 2d simplex collision
-```
-
-Branch commits can be exploratory, but commits merged into `main` should be readable logical steps.
-
----
-
-## 6. Experiments
-
-Experiments are allowed and useful, but they must not silently become production code or a second source tree. Read `../experiments/README.md` for the complete local rules.
-
-Use `experiments/` on `main` by default for:
-
-```text
-DDA vs Bresenham comparison
-triangle edge-rule exploration
-GJK collision prototype
-temporary math experiments
-current Rasterizer behavior probes
-compiler flag and build configuration trials
-```
-
-The first distinction is purpose:
-
-```text
-learning/
-  asks how and why a mechanism works
-
-experiments/
-  asks what actually happens or which option fits the project
-
-src/
-  contains the currently selected production implementation
-
-tests/
-  preserve behavior whose expected result is already known
-
-docs/
-  record durable project truth
-```
-
-Not every task must traverse every area. A discussion may end without a file, a learning note may remain exploratory, and a valid experiment may reject every candidate.
-
-### Experiment Types
-
-```text
-self-contained algorithm sandbox
-  keeps the smallest candidate implementations inside experiments/
-  does not need src
-
-integration experiment
-  includes current src headers
-  links only the required implementation translation units
-
-replacement prototype
-  stays self-contained when possible
-  uses exp/* only when formal src needs an incompatible repository state
-```
-
-Dependency direction:
-
-```text
-learning/     ---> src/       allowed
-experiments/  ---> src/       allowed
-tests/        ---> src/       allowed
-
-src/ -X-> learning/
-src/ -X-> experiments/
-src/ -X-> tests/
-```
-
-Do not `#include` a `.cpp` file. Include headers and compile/link the required translation units. Until a reusable `renderer_core` library exists, a headless raster experiment may explicitly link `src/core/render_device.cpp` and `src/render/rasterizer.cpp` without linking `Application`, `ScreenManager`, or the Win32 presentation path.
-
-### Build Isolation
-
-The root `makefile` builds the formal application and must not automatically scan `learning/` or `experiments/`.
-
-```text
-pure note or observation
-  no build
-
-single-file sample
-  compile command recorded in its README
-
-multi-file or repeatable experiment
-  local Makefile or CMakeLists.txt
-
-formal application
-  root makefile
-```
-
-Put generated executables, temporary traces, benchmark output, and failed diffs under ignored output directories such as `build/experiments/`. Commit stable fixtures only when they are intentional verification inputs.
-
-### Result And Branch Flow
-
-```text
-question
-  -> learning/ when understanding is missing
-  -> experiments/ when comparison or observation is needed
-  -> src/ when a production implementation is selected
-  -> tests/ when the result becomes a stable behavioral contract
-  -> docs/ or docs/adr/ when it becomes a durable project rule
-```
-
-Use an `exp/*` branch only when the experiment modifies formal source incompatibly, may temporarily break the build, needs a separate review/CI path, lasts across conflicting work, or requires a distinct repository state. Calling existing source or keeping competing implementations entirely under `experiments/` does not by itself require a branch.
-
-An `exp/*` branch may contain messy commits and temporary competing implementations. Do not merge that temporary state wholesale. Extract useful results into clean source, tests, stable docs, or a focused feature branch.
-
-Example:
-
-```text
-learning/software-renderer/edge-function/
-  -> understand edge functions, winding, and pixel centers
-
-experiments/triangle-shared-edge/
-  -> call the current Rasterizer and observe shared-edge coverage
-
-tests/rasterizer/shared_edge_test.cpp
-  -> preserve the expected ownership rule after it is known
-
-src/render/rasterizer.cpp
-  -> contain only the selected production path
-
-docs/foundations/rasterization_edge_rules.md
-  -> record the durable convention and rationale
-```
-
----
-
-## 7. Definition of Done
-
-Every branch should have a small done condition before it grows too large.
-
-Examples:
-
-```text
-docs/project-policy done when:
-  README / AGENTS / DEVELOPMENT agree on the same workflow
-  stale references are removed
-  learning/ and docs/ authority boundaries are documented
-
-render/raster-baseline done when:
-  ScreenVertex exists
-  edge-function coverage exists
-  pixel-center sampling is used
-  half-open bbox is used
-  depth buffer and depth test exist
-  color / depth interpolation exists
-  relevant raster tests or deterministic demos exist
-
-arch/framebuffer-display done when:
-  Framebuffer owns pixels
-  RenderDevice writes Framebuffer
-  DisplayBackend presents Framebuffer
-  Win32 path still works or limitation is documented
-
-test/render-core done when:
-  minimal test runner exists
-  barycentric / bbox / depth tests exist
-  generated outputs are ignored or documented
-```
-
-If the branch starts pulling in unrelated work, split it or stop after the current done condition.
-
----
-
-## 8. Docs and Code Sync
-
-Use two kinds of documentation commits:
-
-```text
-design docs:
-  document a decision or plan before implementation
-
-implementation docs:
-  update docs to match code that already changed
-```
-
-Examples:
-
-```text
-docs(architecture): define display backend boundary
-refactor(display): introduce display backend interface
-docs(display): update backend flow after framebuffer split
-```
-
-Code changes should ideally include at least one of:
-
-```text
-test
-demo
-debug trace
-docs update
-```
-
-Docs-only branches can merge independently if they keep the project structure clear.
-
-Learning-heavy material should go to `learning/`. Stable docs should be concise enough to guide source work, not preserve the full learning path.
-
----
-
-## 9. Merge Policy
-
-Small docs or maintenance changes may be merged directly after clean commits.
-
-Larger features should use a branch:
+For an isolated local branch, a simple linear workflow is:
 
 ```bash
-git switch -c render/raster-baseline
-```
-
-Before merging:
-
-```text
-1. Review git status.
-2. Remove temporary files.
-3. Make commits readable.
-4. Run relevant build/test if available.
-5. Check whether docs need updates.
-```
-
-Default policy for this personal project:
-
-```text
-Keep main linear when the branch can be cleanly replayed.
-Use rebase + fast-forward merge as the normal path.
-Delete short-lived local branches after they are merged.
-```
-
-Default merge path:
-
-```bash
+git switch -c render/example
+# edit, check, commit selected changes
 git switch main
 git pull --ff-only
-
-git switch render/raster-baseline
-git rebase main
-
-git switch main
-git merge --ff-only render/raster-baseline
-git branch -d render/raster-baseline
+git merge --ff-only render/example
 ```
 
-Use a merge commit only when the branch grouping itself is intentionally useful:
+If fast-forward is not possible, review the divergence and choose an appropriate merge or rebase. Delete the temporary branch only after confirming its work is preserved.
 
-```text
-large milestone branch
-multi-person review
-remote PR with discussion history
-branch with many commits that should remain visibly grouped
-```
-
-Explicit merge-commit path:
-
-```bash
-git switch main
-git merge --no-ff render/raster-baseline
-```
-
-This keeps the feature as a readable group in `git log --graph`, but it should be a deliberate choice, not the default.
-
----
-
-## 10. Generated Files
-
-Generated artifacts should not enter git unless they are intentional test fixtures.
-
-Likely ignored outputs:
-
-```text
-build/
-*.exe
-*.o
-test-output/
-golden-diff/
-trace-output/
-```
-
-Golden images are allowed only when they are stable reference fixtures. Diff images and failed outputs should stay ignored.
-
----
-
-## 11. Current Near-Term Flow
-
-Current repository shape:
-
-```text
-main
-  source + build/test + stable project docs
-  learning history + tutorial tracks + rough reasoning under learning/
-```
-
-Recommended near-term source branch:
-
-```text
-render/raster-baseline
-```
-
-Recommended implementation style:
-
-```text
-1. small testable raster helpers
-2. edge-function coverage
-3. pixel-center sampling
-4. top-left shared-edge rule
-5. color interpolation
-6. depth interpolation
-7. depth buffer and depth test
-8. simple debug views or deterministic demos
-```
-
-If raster work exposes ownership pressure, split a focused architecture branch:
-
-```text
-arch/render-target
-```
-
-This sequence may change, but changes should preserve the same principle:
-
-```text
-correctness -> observability -> clear architecture -> performance
-```
+The [previous detailed workflow](https://github.com/beadx6ggwp/Pixel-Renderer/blob/0284e07c864eb5651f120bce9e13d079aca2872a/docs/DEVELOPMENT.md) remains available for historical rationale and examples; this file is the current lightweight policy.
