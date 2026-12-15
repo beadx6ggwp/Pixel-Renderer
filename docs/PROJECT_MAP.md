@@ -55,6 +55,24 @@ SetPixel / Framebuffer
 
 ---
 
+### 1.1 研究範圍與學習策略 (2026-12-15)
+
+Pixel-Renderer 保留 first-principles CPU software renderer 的主幹, 但整體研究環境可涵蓋 Visual Computing: native GPU/shader、Unity/Unreal/Filament、UI layout、image processing、computer vision、數學與底層系統. 這是研究方向, 不代表所有功能都應整合進 renderer.
+
+核心原則:
+
+- Selective Reimplementation: 親自實作能建立關鍵理解的機制, 不追求自行實作所有 library 功能.
+- Progressive Abstraction: 掌握目前需要的原理、representation、contract 與限制後, 可以選用成熟 library 進入下一個問題. 也可先使用工具再回頭研究內部.
+- Open-source Investigation: 以成熟實作、specification 和獨立驗證來檢查理解, 不將自製或第三方 implementation 視為天然正確.
+- Unix-inspired Composition: experiment 只選擇必要的內部組件、外部 library 或系統, 以明確資料介面協作. 不要求統一 engine lifecycle 或 universal backend.
+- Independent Exploration: formal renderer roadmap 保留真實 dependency 與近期 trusted raster baseline; 其他領域可以獨立探索, 不需要等 renderer milestone 完成.
+
+例如手刻 fixed-size matrix 了解 math/value semantics/layout, 用獨立 dynamic matrix 研究 ownership/RAII, 再閱讀 GLM 並比較結果. Formal renderer 可選擇 GLM, 但不在此決定 library migration. Educational code、verified reference 和 practical implementation 有不同維護目的.
+
+完整理由、實驗候選與工程取捨見 [研究流程紀錄](../learning/notes/2026-12-15-selective_reimplementation_and_composable_research_workflow.md). 這不改變現有 raster conventions 或當前 implementation status.
+
+---
+
 ## 2. 知識脈絡
 
 目前整個學習方向可以暫時命名為 `Rendering Systems`。
@@ -97,7 +115,7 @@ Rendering Systems
 
 ## 3. Project Strategy: Pixel-Renderer + Engine Mirror
 
-推薦長期採用「同題雙解」策略：
+推薦在適合的題目採用「同題雙解」策略, 不要求每個 experiment 都建立 mirror demo：
 
 ```text
 A 線：Pixel-Renderer
@@ -107,7 +125,7 @@ B 線：Engine Mirror Demo
   在 Unity / Unreal / Godot / Filament 等系統中重現或觀察同一概念。
 ```
 
-每個主題都整理成 mapping note：
+有比較價值的主題可整理成 mapping note：
 
 ```text
 Topic
