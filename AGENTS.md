@@ -64,7 +64,7 @@ Engine Mirror Demo
   -> reproduce or inspect the same concept in Unity / Unreal / Godot / Filament-like systems
 ```
 
-Every major concept should eventually be connectable across:
+When useful, connect major concepts across:
 
 ```text
 low-level mechanism
@@ -79,13 +79,13 @@ related job role
 
 Do not force the project too early into only one direction such as FPGA, SwiftShader, Filament clone, game engine, UI framework, Unity client, Unreal client, or technical art. Preserve the branching map while building the shared core.
 
-### Selective Reimplementation And Composable Research
+### Selective Reimplementation And Independent Exploration
 
-Use from-scratch implementation as a learning method, not a requirement to maintain every dependency. Determine which mechanism the user wants to learn. Preserve the opportunity to derive, implement, predict, and debug that mechanism; use mature libraries for unrelated or already-understood capabilities. Reading mature source, comparing implementations, and investigating limitations are also valid learning activities. Do not require full mastery of every lower layer before using a tool.
+Treat from-scratch implementation as a learning method, not an obligation to maintain every dependency. Identify the mechanism the user wants to learn; preserve opportunities for derivation, minimal implementation, source investigation, and validation. Once understood sufficiently for the current goal, use suitable mature abstractions instead of requiring feature-equivalent custom code. Do not require complete lower-layer mastery before using a tool.
 
-Keep the formal CPU software renderer distinct from wider Visual Computing experiments (GPU shaders/compute, production engines, UI, image processing, CV). Experiments can compose only the internal or external components they need, or run independently. Prefer explicit data/ownership contracts and extraction from concrete use cases over premature shared frameworks, universal adapters, or plugin systems. Do not assume GLM or any other dependency must be adopted; make implementation selection separately from the learning goal.
+Keep the formal CPU software renderer distinct from wider graphics/GPU, engine, UI, image processing, and CV research. Independent experiments may use selected components or entirely different tools. Do not turn the roadmap into learning gates or require an Engine Mirror for every topic. Do not infer a dependency migration, shared framework, or CI implementation from exploratory notes.
 
-Apply engineering gates according to maturity: exploratory notes/prototypes need not become formal features, experiments record relevant evidence, stable components receive appropriate tests and CI. Do not silently promote a proposal to implemented functionality. See [project direction](docs/PROJECT_MAP.md), [workflow](docs/DEVELOPMENT.md), and the [research record](learning/notes/2026-12-15-selective_reimplementation_and_composable_research_workflow.md).
+See [project direction](docs/PROJECT_MAP.md), [learning strategy](learning/notes/2026-12-15-selective_reimplementation_and_progressive_abstraction.md), and [research notes](learning/notes/README.md). Follow existing architecture, conventions, and development rules for formal source work.
 
 ## First Files To Read
 
